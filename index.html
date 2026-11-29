@@ -43,7 +43,7 @@
   <script>
     // Offline-Cache: auf GitHub Pages (https) immer, lokal nur mit ?sw=1 (sonst stören alte Dateien beim Entwickeln)
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || /[?&]sw=1/.test(location.search))) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {}));
     }
   </script>
 </body>

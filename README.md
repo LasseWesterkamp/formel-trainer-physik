@@ -130,7 +130,7 @@ gh repo create formel-trainer-physik --public --source=. --push
 6. Nach 1–2 Minuten oben auf der Seite neu laden. Dort steht *„Your site is live at https://DEIN-GITHUB-NAME.github.io/formel-trainer-physik/“*. Das ist deine App-Adresse.
 7. Diese Adresse in Supabase als Site URL und Redirect URL eintragen (siehe 2.4).
 
-**Änderungen veröffentlichen:** Einfach committen und pushen (`git push`). GitHub Pages aktualisiert sich nach ein bis zwei Minuten. Wegen des Offline-Caches siehst du die neue Version eventuell erst beim zweiten Neuladen.
+**Änderungen veröffentlichen:** Einfach committen und pushen (`git push`). GitHub Pages aktualisiert sich nach ein bis zwei Minuten. Danach einmal neu laden. Die App lädt ihre eigenen Dateien immer zuerst aus dem Netz und nutzt den Offline-Cache nur ohne Internet.
 
 ---
 
