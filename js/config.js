@@ -10,6 +10,6 @@
  * Bleiben die Felder leer, läuft die App einfach nur lokal (Fortschritt im Browser gespeichert).
  */
 window.FT_CONFIG = {
-  SUPABASE_URL: '',
-  SUPABASE_ANON_KEY: ''
+  SUPABASE_URL: 'https://bxhadisosjjkcpbduurf.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_juk8uqhEq1AAYbmbyu9jHg_Fh88ItXn'
 };
