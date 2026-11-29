@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Selbsttest · Formel-Trainer Physik</title>
+  <style>
+    body { font: 15px/1.45 system-ui, sans-serif; margin: 20px; color: #1b2130; }
+    h1 { font-size: 1.4rem; }
+    .sum { font-size: 1.1rem; font-weight: 700; padding: 10px 14px; border-radius: 10px; display: inline-block; }
+    .sum.ok { background: #e3f5ea; color: #18794e; } .sum.bad { background: #fdecea; color: #b42318; }
+    table { border-collapse: collapse; width: 100%; margin-top: 14px; font-size: .9rem; }
+    td, th { border-bottom: 1px solid #e2e6ef; padding: 4px 8px; text-align: left; vertical-align: top; }
+    .p { color: #18794e; } .f { color: #b42318; font-weight: 700; }
+    code { background: #f0f2f7; padding: 0 4px; border-radius: 4px; }
+  </style>
+  <script>window.FT_STORE_KEY = 'ft_selftest_state'; window.FT_CONFIG = { SUPABASE_URL: 'https://selftest.invalid', SUPABASE_ANON_KEY: 'selftest-anon' };</script>
+</head>
+<body>
+  <h1>Selbsttest Formel-Trainer</h1>
+  <p>Prüft automatisch alle Aufgaben (Lösungsschritte, Endformel, Einheiten, Auswahl-Optionen), den Formel-Parser, die Fehlerdiagnose, den Endlos-Löser und die Sync-Logik (mit simuliertem Server).</p>
+  <div id="sum" class="sum">läuft …</div>
+  <table id="out"><tr><th>Bereich</th><th>Test</th><th>Ergebnis</th><th>Details</th></tr></table>
+  <script src="js/symbols.js"></script>
+  <script src="js/mathcore.js"></script>
+  <script src="data/aufgaben.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/selftest.js"></script>
+</body>
+</html>
