@@ -1,0 +1,16 @@
+# Geheimnisse nie committen
+.env
+.env.*
+*.pem
+*.key
+supabase/.temp/
+supabase/.branches/
+
+# Editor / System
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# lokale Claude-Einstellungen
+.claude/
