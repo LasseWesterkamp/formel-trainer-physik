@@ -232,14 +232,54 @@ window.FT = window.FT || {};
         this.timer = setTimeout(() => this.syncNow(), 30000);
       }
     },
-    redirectUrl() { return location.origin + location.pathname; },
-    async signIn(email) {
-      const { error } = await this.client.auth.signInWithOtp({ email, options: { emailRedirectTo: this.redirectUrl(), shouldCreateUser: true } });
-      if (error) throw error;
+    // ---- Login mit Nutzername + Passwort ----
+    // Supabase braucht intern eine E-Mail-Adresse. Aus dem Nutzernamen wird eine Pseudo-Adresse
+    // mit der reservierten Endung .invalid gebaut, es werden also nie E-Mails verschickt.
+    // Wer eine echte E-Mail-Adresse eingibt, kann sich auch damit anmelden.
+    userDomain() { return (window.FT_CONFIG && window.FT_CONFIG.USERNAME_DOMAIN) || 'nutzer.formel-trainer.invalid'; },
+    normalizeName(name) { return String(name || '').trim().toLowerCase(); },
+    toEmail(name) {
+      const n = this.normalizeName(name);
+      if (n.includes('@')) return n;
+      if (!/^[a-z0-9._-]{3,30}$/.test(n)) {
+        throw new Error('Der Nutzername muss 3–30 Zeichen lang sein und darf nur Buchstaben a–z, Ziffern, Punkt, Minus und Unterstrich enthalten (keine Umlaute, keine Leerzeichen).');
+      }
+      return n + '@' + this.userDomain();
     },
-    async verifyCode(email, token) {
-      const { error } = await this.client.auth.verifyOtp({ email, token, type: 'email' });
-      if (error) throw error;
+    displayName() {
+      if (!this.user) return '';
+      const meta = this.user.user_metadata || {};
+      if (meta.username) return meta.username;
+      const em = this.user.email || '';
+      return em.endsWith('@' + this.userDomain()) ? em.split('@')[0] : em;
+    },
+    translateAuthError(error) {
+      const m = (error && error.message) || String(error);
+      if (/invalid login credentials/i.test(m)) return new Error('Nutzername oder Passwort ist falsch.');
+      if (/already registered|already exists/i.test(m)) return new Error('Diesen Nutzernamen gibt es schon. Wähle einen anderen oder melde dich an.');
+      if (/email not confirmed/i.test(m)) return new Error('Supabase verlangt noch eine E-Mail-Bestätigung. Schalte in Supabase unter Authentication → Sign In / Providers → Email die Option „Confirm email“ aus (siehe README).');
+      if (/password should be|weak password|at least/i.test(m)) return new Error('Das Passwort ist zu kurz oder zu schwach. Nimm mindestens 8 Zeichen.');
+      if (/invalid.*email|email.*invalid/i.test(m)) return new Error('Supabase lehnt die interne Adresse ab (' + m + '). Bitte melde das, oder gib statt des Nutzernamens eine echte E-Mail-Adresse ein.');
+      if (/rate limit|too many/i.test(m)) return new Error('Zu viele Versuche. Warte kurz und probiere es dann noch einmal.');
+      if (/signups not allowed|signup.*disabled/i.test(m)) return new Error('Neue Konten sind in Supabase gerade deaktiviert (Authentication → Sign In / Providers → „Allow new users to sign up“).');
+      return new Error(m);
+    },
+    async signUp(name, password) {
+      const email = this.toEmail(name);
+      const { data, error } = await this.client.auth.signUp({ email, password, options: { data: { username: this.normalizeName(name) } } });
+      if (error) throw this.translateAuthError(error);
+      if (!data || !data.session) {
+        throw new Error('Das Konto wurde angelegt, aber Supabase verlangt noch eine E-Mail-Bestätigung. Schalte in Supabase unter Authentication → Sign In / Providers → Email die Option „Confirm email“ aus und melde dich dann einfach an.');
+      }
+    },
+    async signInPassword(name, password) {
+      const email = this.toEmail(name);
+      const { error } = await this.client.auth.signInWithPassword({ email, password });
+      if (error) throw this.translateAuthError(error);
+    },
+    async changePassword(password) {
+      const { error } = await this.client.auth.updateUser({ password });
+      if (error) throw this.translateAuthError(error);
     },
     async signOut() {
       await this.syncNow();

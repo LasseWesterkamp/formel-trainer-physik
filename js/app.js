@@ -892,30 +892,55 @@ window.FT = window.FT || {};
       }
       if (!Sync.client) { card.appendChild(feedback('bad', Sync.detail || 'Supabase konnte nicht gestartet werden.')); return root; }
       if (Sync.user) {
-        card.appendChild(h('p', null, 'Angemeldet als ', h('b', null, Sync.user.email || 'unbekannt')));
+        card.appendChild(h('p', null, 'Angemeldet als ', h('b', null, Sync.displayName() || 'unbekannt')));
         card.appendChild(h('p', { class: 'muted small' }, 'Status: ' + ($('#syncPill') ? $('#syncPill').textContent : '') + (Sync.detail ? ' (' + Sync.detail + ')' : '') + (Store.state.lastSync ? ' · zuletzt synchronisiert ' + new Date(Store.state.lastSync).toLocaleString('de-DE') : '')));
         card.appendChild(h('div', { class: 'row gap' },
           h('button', { type: 'button', class: 'btn primary', onclick: () => Sync.syncNow() }, '🔄 Jetzt synchronisieren'),
           h('button', { type: 'button', class: 'btn', onclick: async () => { await Sync.signOut(); this.render(); } }, 'Abmelden')));
+        // Passwort ändern
+        const pw1 = h('input', { type: 'password', class: 'f-input', placeholder: 'neues Passwort (mind. 8 Zeichen)', autocomplete: 'new-password', 'aria-label': 'Neues Passwort' });
+        const pw2 = h('input', { type: 'password', class: 'f-input', placeholder: 'neues Passwort wiederholen', autocomplete: 'new-password', 'aria-label': 'Neues Passwort wiederholen' });
+        const pmsg = h('div');
+        root.appendChild(h('section', { class: 'card' }, h('h3', null, 'Passwort ändern'),
+          h('form', { class: 'auth-form', onsubmit: async (ev) => {
+            ev.preventDefault();
+            pmsg.innerHTML = '';
+            if (pw1.value.length < 8) { pmsg.appendChild(feedback('bad', 'Das Passwort braucht mindestens 8 Zeichen.')); return; }
+            if (pw1.value !== pw2.value) { pmsg.appendChild(feedback('bad', 'Die beiden Passwörter sind nicht gleich.')); return; }
+            try { await Sync.changePassword(pw1.value); pw1.value = ''; pw2.value = ''; pmsg.appendChild(feedback('ok', 'Passwort geändert.')); }
+            catch (e) { pmsg.appendChild(feedback('bad', e.message)); }
+          } }, pw1, pw2, h('button', { type: 'submit', class: 'btn' }, 'Passwort speichern')), pmsg));
         return root;
       }
-      const email = h('input', { type: 'email', class: 'f-input', placeholder: 'deine@email.de', autocomplete: 'email', 'aria-label': 'E-Mail-Adresse' });
-      const code = h('input', { type: 'text', class: 'f-input', placeholder: '6-stelliger Code (optional)', inputmode: 'numeric', autocomplete: 'one-time-code', 'aria-label': 'Code aus der E-Mail' });
+      // Nicht angemeldet: Anmelden / Neues Konto
+      const mode = this._authMode || 'login';
+      const isNew = mode === 'register';
+      const name = h('input', { type: 'text', class: 'f-input', placeholder: 'Nutzername', autocomplete: 'username', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', 'aria-label': 'Nutzername' });
+      const pw = h('input', { type: 'password', class: 'f-input', placeholder: isNew ? 'Passwort (mind. 8 Zeichen)' : 'Passwort', autocomplete: isNew ? 'new-password' : 'current-password', 'aria-label': 'Passwort' });
+      const pwr = isNew ? h('input', { type: 'password', class: 'f-input', placeholder: 'Passwort wiederholen', autocomplete: 'new-password', 'aria-label': 'Passwort wiederholen' }) : null;
       const msg = h('div');
-      card.appendChild(h('p', null, 'Melde dich an, damit dein Lernstand auf PC und Handy gleich ist. Du bekommst einen Login-Link per E-Mail, ein Passwort brauchst du nicht.'));
-      card.appendChild(h('div', { class: 'row' }, email, h('button', { type: 'button', class: 'btn primary', onclick: async () => {
+      const submit = h('button', { type: 'submit', class: 'btn primary' }, isNew ? 'Konto anlegen' : 'Anmelden');
+      const tab = (m, label) => h('button', { type: 'button', class: 'chip' + (mode === m ? ' on' : ''), 'aria-pressed': String(mode === m), onclick: () => { this._authMode = m; this.render(); } }, label);
+      card.appendChild(h('p', null, 'Melde dich an, damit dein Lernstand auf PC und Handy gleich ist.'));
+      card.appendChild(h('div', { class: 'chips' }, tab('login', 'Anmelden'), tab('register', 'Neues Konto')));
+      card.appendChild(h('form', { class: 'auth-form', onsubmit: async (ev) => {
+        ev.preventDefault();
         msg.innerHTML = '';
-        if (!/^\S+@\S+\.\S+$/.test(email.value.trim())) { msg.appendChild(feedback('bad', 'Bitte gib eine gültige E-Mail-Adresse ein.')); return; }
-        try { await Sync.signIn(email.value.trim()); msg.appendChild(feedback('ok', 'Link verschickt! Öffne die E-Mail auf diesem Gerät und tippe auf den Link. Falls die Mail einen Code enthält, kannst du ihn auch unten eingeben.')); }
-        catch (e) { msg.appendChild(feedback('bad', 'Das hat nicht geklappt: ' + e.message)); }
-      } }, 'Login-Link schicken')));
-      card.appendChild(h('div', { class: 'row' }, code, h('button', { type: 'button', class: 'btn', onclick: async () => {
-        msg.innerHTML = '';
-        try { await Sync.verifyCode(email.value.trim(), code.value.trim()); msg.appendChild(feedback('ok', 'Angemeldet!')); }
-        catch (e) { msg.appendChild(feedback('bad', 'Code ungültig: ' + e.message)); }
-      } }, 'Code bestätigen')));
+        if (!name.value.trim() || !pw.value) { msg.appendChild(feedback('bad', 'Bitte Nutzername und Passwort eingeben.')); return; }
+        if (isNew && pw.value.length < 8) { msg.appendChild(feedback('bad', 'Das Passwort braucht mindestens 8 Zeichen.')); return; }
+        if (isNew && pw.value !== pwr.value) { msg.appendChild(feedback('bad', 'Die beiden Passwörter sind nicht gleich.')); return; }
+        submit.disabled = true;
+        try {
+          if (isNew) await Sync.signUp(name.value, pw.value); else await Sync.signInPassword(name.value, pw.value);
+          this._authMode = 'login';
+          msg.appendChild(feedback('ok', isNew ? 'Konto angelegt, du bist angemeldet!' : 'Angemeldet!'));
+        } catch (e) { msg.appendChild(feedback('bad', e.message)); }
+        submit.disabled = false;
+      } }, name, pw, pwr, submit));
       card.appendChild(msg);
-      card.appendChild(h('p', { class: 'muted small' }, 'Was du vor dem Anmelden übst, wird beim ersten Login zu deinem Konto hinzugefügt.'));
+      card.appendChild(h('p', { class: 'muted small' }, isNew
+        ? 'Nutzername: 3–30 Zeichen (a–z, Ziffern, . _ -). Merk dir dein Passwort gut (z. B. im Passwort-Manager deines Browsers). Ohne E-Mail-Adresse kann es nicht per Mail zurückgesetzt werden.'
+        : 'Noch kein Konto? Tippe oben auf „Neues Konto“. Was du vor dem Anmelden übst, wird beim ersten Login zu deinem Konto hinzugefügt.'));
       return root;
     },
 

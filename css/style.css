@@ -164,6 +164,8 @@ table.ov th { color: var(--muted); font-weight: 600; font-size: .8rem; }
 .ov-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .ov-head h3 { margin: 0; }
 .err-item p, .weak-err p { margin: .2em 0 .6em; color: var(--muted); font-size: .92rem; }
+.auth-form { display: flex; flex-direction: column; gap: 8px; max-width: 380px; margin: 12px 0; }
+.auth-form .f-input { font-family: inherit; }
 table.help td { padding: 6px 10px 6px 0; vertical-align: middle; }
 .end { text-align: center; }
 .end .row { justify-content: center; }

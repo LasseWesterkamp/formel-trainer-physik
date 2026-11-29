@@ -93,10 +93,18 @@ Der Login-Link in der E-Mail muss wieder zu deiner App führen.
 
 > Hinweis: Der eingebaute E-Mail-Versand von Supabase ist für kleine Projekte gedacht und auf wenige Mails pro Stunde begrenzt. Für eine einzelne Person reicht das völlig. Kommt keine Mail an, schau im Spam-Ordner nach und warte ein paar Minuten.
 
-### 2.5 Ausprobieren
-1. App öffnen → **👤 Konto** → E-Mail eingeben → **Login-Link schicken**.
-2. Mail öffnen → Link antippen → die App öffnet sich, oben rechts steht **✅ gespeichert**.
-3. Eine Aufgabe lösen, dann am Handy mit derselben E-Mail anmelden: Unter **📊 Fortschritt** steht derselbe Stand.
+### 2.5 Login mit Nutzername + Passwort (wichtig!)
+Die App meldet dich mit **Nutzername und Passwort** an. Intern wird daraus eine Pseudo-Adresse wie `name@nutzer.formel-trainer.invalid`, es werden nie E-Mails verschickt. Damit das klappt:
+1. In Supabase links auf **Authentication** → **Sign In / Providers** → **Email** klicken.
+2. **Enable Email provider** muss an sein.
+3. **Confirm email** AUS schalten → **Save**.
+4. Optional: **Minimum password length** auf 8 setzen.
+
+Abschnitt 2.4 (Login-Link / Redirect-URL) brauchst du damit nicht mehr. Achtung: Ohne echte E-Mail kann ein vergessenes Passwort nicht per Mail zurückgesetzt werden. Speichere es also im Passwort-Manager. Wer mag, kann statt des Nutzernamens auch eine echte E-Mail-Adresse eingeben.
+
+### 2.6 Ausprobieren
+1. App öffnen → **👤 Konto** → **Neues Konto** → Nutzername + Passwort → **Konto anlegen**. Oben rechts steht danach **✅ gespeichert**.
+2. Eine Aufgabe lösen, dann am Handy unter **👤 Konto** → **Anmelden** mit denselben Daten einloggen: Unter **📊 Fortschritt** steht derselbe Stand.
 
 **Was die Statusanzeige oben rechts bedeutet:**
 | Anzeige | Bedeutung |
