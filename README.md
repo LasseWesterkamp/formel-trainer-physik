@@ -6,7 +6,7 @@ Interaktive Web-App zum Üben von **Herleiten, Einsetzen & Kürzen, Umstellen un
 - **8 Übungsmodi:** Ansatz finden · Schritte selbst tippen · Schritte auswählen · Schritte sortieren · Nur Endformel · Einheiten-Check · Endlos-Umstellen · Schwächen-Training
 - **Formeleingabe** mit Symbolleiste, Größen-Buttons und Live-Vorschau
 - **Mathematische Prüfung** direkt im Browser: Jede gleichwertige Schreibweise wird erkannt, typische Fehler werden benannt (Kehrwert, Wurzel vergessen, Faktor 2, Vorzeichen …)
-- **Lernstand** wird lokal gespeichert und nach dem Login (E-Mail-Link) mit **Supabase** synchronisiert, also auf PC und Handy gleich
+- **Lernstand** wird lokal gespeichert und nach dem Login (Nutzername + Passwort) mit **Supabase** synchronisiert, also auf PC und Handy gleich
 - Läuft als statische Seite auf **GitHub Pages**, auch offline nutzbar
 
 ---
@@ -79,30 +79,16 @@ Ohne Supabase funktioniert die App auch, sie speichert dann nur im jeweiligen Br
    ```
 4. ⚠️ **Niemals** den `service_role`-Key oder einen **Secret key** (`sb_secret_…`) eintragen! Die App weigert sich zwar, damit zu starten, aber der Schlüssel wäre dann schon öffentlich auf GitHub. Sollte das doch passieren: In Supabase sofort einen neuen Secret Key erzeugen und den alten löschen.
 
-### 2.4 Login per E-Mail-Link einstellen (Redirect-URL)
-Der Login-Link in der E-Mail muss wieder zu deiner App führen.
-1. Links auf **Authentication** klicken, dann auf **URL Configuration** (unter *Configuration*).
-2. **Site URL:** deine GitHub-Pages-Adresse eintragen, z. B. `https://DEIN-GITHUB-NAME.github.io/formel-trainer-physik/` → **Save**.
-3. **Redirect URLs** → **Add URL** und dieselbe Adresse noch einmal eintragen, am besten mit Stern am Ende:
-   `https://DEIN-GITHUB-NAME.github.io/formel-trainer-physik/**` → **Save URLs**.
-4. Zum lokalen Testen kannst du zusätzlich `http://127.0.0.1:8321/**` hinzufügen.
-5. Unter **Authentication → Sign In / Providers → Email** sollte **Enable Email provider** an sein (Standard).
-
-**Optional: Code statt Link.** Wenn sich die App am Handy als „Home-Bildschirm-App“ in einem eigenen Fenster öffnet, landet der Link manchmal im normalen Browser. Dann hilft ein 6-stelliger Code:
-**Authentication → Emails (Templates) → Magic Link** öffnen und in den Text der E-Mail zusätzlich `Dein Code: {{ .Token }}` einfügen → **Save**. Den Code kannst du in der App unter **Konto** eingeben.
-
-> Hinweis: Der eingebaute E-Mail-Versand von Supabase ist für kleine Projekte gedacht und auf wenige Mails pro Stunde begrenzt. Für eine einzelne Person reicht das völlig. Kommt keine Mail an, schau im Spam-Ordner nach und warte ein paar Minuten.
-
-### 2.5 Login mit Nutzername + Passwort (wichtig!)
-Die App meldet dich mit **Nutzername und Passwort** an. Intern wird daraus eine Pseudo-Adresse wie `name@nutzer.formel-trainer.invalid`, es werden nie E-Mails verschickt. Damit das klappt:
+### 2.4 Login mit Nutzername + Passwort einstellen (wichtig!)
+Die App meldet dich mit **Nutzername und Passwort** an. Supabase braucht intern trotzdem eine E-Mail-Adresse. Die App macht deshalb aus dem Nutzernamen eine Pseudo-Adresse wie `name@nutzer.formel-trainer.invalid`. Es werden nie E-Mails verschickt. Damit das klappt:
 1. In Supabase links auf **Authentication** → **Sign In / Providers** → **Email** klicken.
 2. **Enable Email provider** muss an sein.
 3. **Confirm email** AUS schalten → **Save**.
 4. Optional: **Minimum password length** auf 8 setzen.
 
-Abschnitt 2.4 (Login-Link / Redirect-URL) brauchst du damit nicht mehr. Achtung: Ohne echte E-Mail kann ein vergessenes Passwort nicht per Mail zurückgesetzt werden. Speichere es also im Passwort-Manager. Wer mag, kann statt des Nutzernamens auch eine echte E-Mail-Adresse eingeben.
+> Ohne echte E-Mail-Adresse kann ein vergessenes Passwort nicht per Mail zurückgesetzt werden. Speichere es am besten im Passwort-Manager deines Browsers. Wer mag, kann statt des Nutzernamens auch eine echte E-Mail-Adresse eingeben. Das Passwort lässt sich nach dem Anmelden unter **👤 Konto** ändern.
 
-### 2.6 Ausprobieren
+### 2.5 Ausprobieren
 1. App öffnen → **👤 Konto** → **Neues Konto** → Nutzername + Passwort → **Konto anlegen**. Oben rechts steht danach **✅ gespeichert**.
 2. Eine Aufgabe lösen, dann am Handy unter **👤 Konto** → **Anmelden** mit denselben Daten einloggen: Unter **📊 Fortschritt** steht derselbe Stand.
 
@@ -136,7 +122,6 @@ gh repo create formel-trainer-physik --public --source=. --push
 4. Bei **Build and deployment → Source** die Option **Deploy from a branch** wählen.
 5. Bei **Branch** `main` und Ordner **`/ (root)`** auswählen → **Save**.
 6. Nach 1–2 Minuten oben auf der Seite neu laden. Dort steht *„Your site is live at https://DEIN-GITHUB-NAME.github.io/formel-trainer-physik/“*. Das ist deine App-Adresse.
-7. Diese Adresse in Supabase als Site URL und Redirect URL eintragen (siehe 2.4).
 
 **Änderungen veröffentlichen:** Einfach committen und pushen (`git push`). GitHub Pages aktualisiert sich nach ein bis zwei Minuten. Danach einmal neu laden. Die App lädt ihre eigenen Dateien immer zuerst aus dem Netz und nutzt den Offline-Cache nur ohne Internet.
 
@@ -196,9 +181,9 @@ Dann im Browser http://127.0.0.1:8321 öffnen. Den Offline-Cache aktivierst du l
 1. Am PC anmelden, eine Aufgabe lösen. Oben rechts steht **✅ gespeichert**.
 2. In Supabase → **Table Editor** → `progress`: Dort steht eine Zeile mit deiner Aufgabe.
 3. Seite neu laden: Der Fortschritt ist noch da.
-4. Am Handy mit derselben E-Mail anmelden: Unter **📊 Fortschritt** steht derselbe Stand.
+4. Am Handy mit demselben Nutzernamen und Passwort anmelden: Unter **📊 Fortschritt** steht derselbe Stand.
 5. Am Handy den Flugmodus einschalten, eine Aufgabe üben (Status **📴 offline**), Flugmodus aus. Nach ein paar Sekunden steht dort **✅ gespeichert**, und am PC ist der Versuch nach dem Neuladen sichtbar.
-6. RLS-Test: In Supabase → **SQL Editor** ausführen: `select count(*) from progress;`. Als Admin siehst du alle Zeilen, in der App sieht jedes Konto nur seine eigenen. Ein zweites Test-Konto (andere E-Mail) startet in der App bei 0.
+6. RLS-Test: In Supabase → **SQL Editor** ausführen: `select count(*) from progress;`. Als Admin siehst du alle Zeilen, in der App sieht jedes Konto nur seine eigenen. Ein zweites Test-Konto (anderer Nutzername) startet in der App bei 0.
 
 ---
 
