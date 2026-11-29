@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Formel-Trainer Physik</title>
+  <meta name="description" content="Herleiten, Einsetzen, Umstellen und Einheiten prüfen: Physik-LK Niedersachsen, Zentralabitur 2028.">
+  <meta name="theme-color" content="#3554d1">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#home" aria-label="Formel-Trainer Physik, Startseite"><span class="logo">∂</span><span class="brand-text">Formel-Trainer</span></a>
+    <nav class="nav" aria-label="Hauptnavigation">
+      <button type="button" data-nav="home">🏠 <span>Üben</span></button>
+      <button type="button" data-nav="overview">📊 <span>Fortschritt</span></button>
+      <button type="button" data-nav="account">👤 <span>Konto</span></button>
+      <button type="button" data-nav="help">❓ <span>Hilfe</span></button>
+    </nav>
+    <div class="top-right">
+      <button type="button" id="syncPill" class="pill" aria-live="polite">💾 lokal</button>
+      <button type="button" id="themeBtn" class="icon-btn" aria-label="Farbschema wechseln">🌓</button>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <noscript><p>Für den Formel-Trainer muss JavaScript aktiviert sein.</p></noscript>
+    <p class="muted">Lade …</p>
+  </main>
+  <footer class="foot wrap muted small">Formel-Trainer Physik · Lernstand wird lokal und (angemeldet) in Supabase gespeichert · <a href="test.html">Selbsttest</a></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" crossorigin="anonymous"></script>
+  <script src="js/config.js"></script>
+  <script src="js/symbols.js"></script>
+  <script src="js/mathcore.js"></script>
+  <script src="data/aufgaben.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // Offline-Cache: auf GitHub Pages (https) immer, lokal nur mit ?sw=1 (sonst stören alte Dateien beim Entwickeln)
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || /[?&]sw=1/.test(location.search))) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    }
+  </script>
+</body>
+</html>

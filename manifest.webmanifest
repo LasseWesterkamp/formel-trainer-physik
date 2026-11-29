@@ -1,0 +1,12 @@
+{
+  "name": "Formel-Trainer Physik",
+  "short_name": "Formel-Trainer",
+  "description": "Herleiten, Einsetzen, Umstellen und Einheiten prüfen für den Physik-LK (Niedersachsen, ZA 2028).",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f7fb",
+  "theme_color": "#3554d1",
+  "lang": "de",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
